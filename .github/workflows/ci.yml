@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  linux:
+    name: Linux (ubuntu-latest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: pupnp 22.5.0
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ pkg-config
+          curl -fsSL -o /tmp/pupnp.tar.gz https://github.com/pupnp/pupnp/archive/refs/tags/release-22.5.0.tar.gz
+          tar -C /tmp -xzf /tmp/pupnp.tar.gz
+          cmake -S /tmp/pupnp-release-22.5.0 -B /tmp/pupnp-build -DCMAKE_INSTALL_PREFIX=/usr -DUPNP_BUILD_SHARED=ON -DUPNP_BUILD_STATIC=OFF -DUPNP_BUILD_SAMPLES=OFF -DUPNP_ENABLE_TESTING=OFF
+          cmake --build /tmp/pupnp-build -j"$(nproc)"
+          sudo cmake --install /tmp/pupnp-build
+          sudo ldconfig
+      - run: make test
+      - run: sh tests/ci-upmpdcli.sh
+
+  macos:
+    name: macOS
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v5
+      - run: brew install libupnp pkg-config
+      - run: make test

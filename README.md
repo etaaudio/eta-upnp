@@ -2,17 +2,15 @@
 
 A C11 library that finds UPnP AV and OpenHome renderers on the LAN, plays a local file on one of them, and sends play, pause, stop, seek and volume.
 
-ETA Player stays on its own output by default. This library is the part a later signed add-on will load so Play To can offer those renderers.
-
-The public home for this code is meant to be `etaaudio/eta-upnp`. Until that repository exists, the sources live in this folder.
+ETA Player stays on its own output by default. This library is the part a later signed add-on will load so Play To can offer those renderers. The player interface for that listing lives in ETA Player.
 
 ## Build
 
 Needs pupnp 22.5.0 or newer (`libupnp`).
 
 ```
-make -C eta-upnp
-make -C eta-upnp test
+make
+make test
 ```
 
 `tests/run.sh` starts two fixture renderers on this machine. CI also runs `tests/ci-upmpdcli.sh`, which starts upmpdcli in Docker. Ubuntu 24.04 has no upmpdcli package, so the image installs it from the upstream PPA.
@@ -29,4 +27,4 @@ make -C eta-upnp test
 
 ## Licence
 
-MIT. See `LICENSE` in the ETA Player repository.
+MIT. See `LICENSE`.
