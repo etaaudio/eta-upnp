@@ -48,7 +48,7 @@ static void notify_state(void)
 
 static void *fetch(void *arg)
 {
-    char host[256], path[256], req[512], buf[4096];
+    char host[256], path[256], req[1024], buf[4096];
     int port = 80, fd;
     struct addrinfo hints, *res = NULL;
     const char *url = arg;
@@ -69,9 +69,11 @@ static void *fetch(void *arg)
     if (fd >= 0) {
         ((struct sockaddr_in *)res->ai_addr)->sin_port = htons((uint16_t)port);
         if (connect(fd, res->ai_addr, res->ai_addrlen) == 0) {
-            int n, total = 0;
-            snprintf(req, sizeof req, "GET %s HTTP/1.0\r\nHost: %s\r\n\r\n", path, host);
-            write(fd, req, strlen(req));
+            int n, total = 0, wrote;
+            n = snprintf(req, sizeof req, "GET %s HTTP/1.0\r\nHost: %s\r\n\r\n", path, host);
+            if (n < 0 || (size_t)n >= sizeof req) { close(fd); freeaddrinfo(res); return NULL; }
+            wrote = (int)write(fd, req, (size_t)n);
+            if (wrote != n) { close(fd); freeaddrinfo(res); return NULL; }
             while ((n = (int)read(fd, buf, sizeof buf)) > 0) total += n;
             pthread_mutex_lock(&lock);
             fetched = total;
