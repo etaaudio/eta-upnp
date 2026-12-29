@@ -6,15 +6,47 @@ export no_proxy='*'
 cd "$(dirname "$0")/.."
 root=$(pwd)
 wav=$(mktemp /tmp/eta-upnp-XXXXXX.wav)
-trap 'docker rm -f eta-upmpd >/dev/null 2>&1 || true; rm -f "$wav"' EXIT
+playpid=
+trap 'if [ -n "$playpid" ]; then kill "$playpid" >/dev/null 2>&1 || true; fi; docker rm -f eta-upmpd >/dev/null 2>&1 || true; rm -f "$wav"' EXIT
 
 python3 - "$wav" <<'PY'
 import struct, sys
-n = 8000
+n = 80000
 data = b"\x80" * n
 hdr = b"RIFF" + struct.pack("<I", 36 + n) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, 1, 8000, 8000, 1, 8) + b"data" + struct.pack("<I", n)
 open(sys.argv[1], "wb").write(hdr + data)
 PY
+
+fail() {
+    docker logs eta-upmpd || true
+    docker exec eta-upmpd cat /var/log/mpd.log || true
+    docker exec eta-upmpd mpc || true
+    exit 1
+}
+
+wait_playing() {
+    i=0
+    while [ $i -lt 20 ]; do
+        if docker exec eta-upmpd mpc | grep -q playing; then return 0; fi
+        if [ -n "$playpid" ] && ! kill -0 "$playpid" 2>/dev/null; then return 1; fi
+        i=$((i + 1))
+        sleep 1
+    done
+    return 1
+}
+
+start_play() {
+    "$root/tools/eta-upnp-play" play "$1" "$wav" &
+    playpid=$!
+}
+
+stop_play() {
+    if [ -n "$playpid" ]; then
+        kill "$playpid" >/dev/null 2>&1 || true
+        wait "$playpid" 2>/dev/null || true
+        playpid=
+    fi
+}
 
 docker build -t eta-upnp-upmpdcli -f tests/upmpdcli.Dockerfile .
 docker rm -f eta-upmpd >/dev/null 2>&1 || true
@@ -26,29 +58,19 @@ while [ $i -lt 30 ]; do
     sleep 1
 done
 if ! "$root/tools/eta-upnp-play" list; then
-    docker logs eta-upmpd || true
-    exit 1
+    fail
 fi
-if ! "$root/tools/eta-upnp-play" play eta-upnp-oh "$wav"; then
-    docker logs eta-upmpd || true
-    docker exec eta-upmpd mpc || true
-    exit 1
+start_play eta-upnp-oh
+if ! wait_playing; then
+    stop_play
+    fail
 fi
-sleep 1
-if ! docker exec eta-upmpd mpc | grep -q playing; then
-    docker logs eta-upmpd || true
-    docker exec eta-upmpd mpc || true
-    exit 1
+stop_play
+docker exec eta-upmpd mpc stop >/dev/null || true
+start_play eta-upnp-av
+if ! wait_playing; then
+    stop_play
+    fail
 fi
-if ! "$root/tools/eta-upnp-play" play eta-upnp-av "$wav"; then
-    docker logs eta-upmpd || true
-    docker exec eta-upmpd mpc || true
-    exit 1
-fi
-sleep 1
-if ! docker exec eta-upmpd mpc | grep -q playing; then
-    docker logs eta-upmpd || true
-    docker exec eta-upmpd mpc || true
-    exit 1
-fi
+stop_play
 echo "ok   upmpdcli"

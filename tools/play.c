@@ -1,10 +1,19 @@
 /* Find renderers and play one local file. SPDX-License-Identifier: MIT */
 #include "eta_upnp.h"
 
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+
+static volatile sig_atomic_t stop;
+
+static void on_stop(int sig)
+{
+    (void)sig;
+    stop = 1;
+}
 
 static void usage(void)
 {
@@ -13,7 +22,10 @@ static void usage(void)
 
 int main(int argc, char **argv)
 {
-    eta_upnp *u = eta_upnp_open();
+    eta_upnp *u;
+    signal(SIGINT, on_stop);
+    signal(SIGTERM, on_stop);
+    u = eta_upnp_open();
     int i, n;
     eta_upnp_renderer r;
     if (!u) { fprintf(stderr, "UPnP did not start\n"); return 1; }
@@ -36,8 +48,11 @@ int main(int argc, char **argv)
             sleep(2);
             eta_upnp_status(u, r.id, &st, NULL, NULL);
             printf("%s\n", st == ETA_UPNP_PLAYING ? "playing" : st == ETA_UPNP_BUSY ? "busy" : "started");
+            fflush(stdout);
+            if (st == ETA_UPNP_STOPPED) { eta_upnp_close(u); return 1; }
+            while (!stop) pause();
             eta_upnp_close(u);
-            return st == ETA_UPNP_STOPPED ? 1 : 0;
+            return 0;
         }
     }
     fprintf(stderr, "no renderer named %s\n", argv[2]);

@@ -17,6 +17,8 @@ make -C eta-upnp test
 
 `tests/run.sh` starts two fixture renderers on this machine. CI also runs `tests/ci-upmpdcli.sh`, which starts upmpdcli in Docker. Ubuntu 24.04 has no upmpdcli package, so the image installs it from the upstream PPA.
 
+`eta-upnp-play play` keeps the process running after playback starts so the renderer can keep reading the file. Stop it with SIGTERM.
+
 ## What it does
 
 - SSDP search for MediaRenderer and OpenHome Source devices
