@@ -15,7 +15,7 @@ make -C eta-upnp
 make -C eta-upnp test
 ```
 
-`tests/run.sh` starts two fixture renderers on this machine. CI also runs `tests/ci-upmpdcli.sh`, which starts upmpdcli in Docker.
+`tests/run.sh` starts two fixture renderers on this machine. CI also runs `tests/ci-upmpdcli.sh`, which starts upmpdcli in Docker. Ubuntu 24.04 has no upmpdcli package, so the image installs it from the upstream PPA.
 
 ## What it does
 

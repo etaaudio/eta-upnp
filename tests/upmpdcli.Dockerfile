@@ -1,7 +1,10 @@
 # upmpdcli and MPD for the library's CI test. SPDX-License-Identifier: MIT
 FROM ubuntu:24.04
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-        mpd upmpdcli mpc \
+        ca-certificates gnupg mpd mpc software-properties-common \
+    && add-apt-repository -y ppa:jean-francois-dockes/upnpp1 \
+    && apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends upmpdcli \
     && rm -rf /var/lib/apt/lists/*
 COPY tests/mpd.conf /etc/mpd.conf
 COPY tests/upmpdcli.conf /etc/upmpdcli.conf
