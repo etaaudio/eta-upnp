@@ -78,6 +78,8 @@ static void *fetch(void *arg)
             pthread_mutex_lock(&lock);
             fetched = total;
             pthread_mutex_unlock(&lock);
+            printf("FETCHED %d\n", total);
+            fflush(stdout);
         }
         close(fd);
     }

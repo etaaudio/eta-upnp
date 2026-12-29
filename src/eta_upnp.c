@@ -434,14 +434,20 @@ eta_upnp *eta_upnp_open(void)
     int rc;
     if (!u) return NULL;
     pthread_mutex_init(&u->lock, NULL);
+    rc = UpnpInit2(NULL, 0);
+    if (rc != UPNP_E_SUCCESS) { fail(u, "UPnP did not start"); eta_upnp_close(u); return NULL; }
+    if (UpnpEnableWebserver(1) != UPNP_E_SUCCESS) {
+        fail(u, "the file server did not start");
+        eta_upnp_close(u);
+        return NULL;
+    }
+    /* EnableWebserver clears the virtual-directory callbacks, so set them after it. */
     UpnpVirtualDir_set_GetInfoCallback(media_info);
     UpnpVirtualDir_set_OpenCallback(media_open);
     UpnpVirtualDir_set_ReadCallback(media_read);
     UpnpVirtualDir_set_SeekCallback(media_seek);
     UpnpVirtualDir_set_CloseCallback(media_close);
-    rc = UpnpInit2(NULL, 0);
-    if (rc != UPNP_E_SUCCESS) { fail(u, "UPnP did not start"); eta_upnp_close(u); return NULL; }
-    if (UpnpEnableWebserver(1) != UPNP_E_SUCCESS || UpnpAddVirtualDir("/eta", u, NULL) != UPNP_E_SUCCESS) {
+    if (UpnpAddVirtualDir("/eta", u, NULL) != UPNP_E_SUCCESS) {
         fail(u, "the file server did not start");
         eta_upnp_close(u);
         return NULL;
