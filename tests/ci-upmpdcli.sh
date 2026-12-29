@@ -6,7 +6,7 @@ export no_proxy='*'
 cd "$(dirname "$0")/.."
 root=$(pwd)
 wav=$(mktemp /tmp/eta-upnp-XXXXXX.wav)
-trap 'docker rm -f eta-upmpd >/dev/null 2>&1; rm -f "$wav"' EXIT
+trap 'docker rm -f eta-upmpd >/dev/null 2>&1 || true; rm -f "$wav"' EXIT
 
 python3 - "$wav" <<'PY'
 import struct, sys

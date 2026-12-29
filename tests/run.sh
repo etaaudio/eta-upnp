@@ -6,7 +6,7 @@ export no_proxy='*'
 cd "$(dirname "$0")/.."
 root=$(pwd)
 tmpdir=$(mktemp -d)
-trap 'kill $oh $av 2>/dev/null; rm -rf "$tmpdir"' EXIT
+trap 'kill $oh $av 2>/dev/null || true; rm -rf "$tmpdir"' EXIT
 oh=; av=
 
 "$root/tests/fixture" oh >"$tmpdir/oh.log" 2>&1 &
@@ -23,4 +23,5 @@ sleep 1
 av_loc=$(awk '/^LOCATION / { print $2 }' "$tmpdir/av.log")
 "$root/tests/play_test" av "$tmpdir/tone.wav" eta-fixture-av "$av_loc"
 kill "$av"
+wait "$av" 2>/dev/null || true
 echo "ok   fixture renderers"
