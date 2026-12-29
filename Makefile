@@ -1,6 +1,7 @@
 # eta-upnp: C11 library on pupnp. SPDX-License-Identifier: MIT
 CC ?= cc
 CFLAGS ?= -std=c11 -Wall -Wextra -Werror -O2
+CFLAGS += -D_DEFAULT_SOURCE -D_DARWIN_C_SOURCE
 UPNP_CFLAGS := $(shell pkg-config --cflags libupnp)
 UPNP_LIBS := $(shell pkg-config --libs libupnp)
 LIB := libeta_upnp.a

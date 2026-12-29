@@ -1,6 +1,4 @@
 /* UPnP AV and OpenHome control point. SPDX-License-Identifier: MIT */
-#define _DEFAULT_SOURCE
-#define _DARWIN_C_SOURCE
 #include "eta_upnp.h"
 
 #include <arpa/inet.h>
