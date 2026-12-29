@@ -1,0 +1,5 @@
+*.o
+*.a
+/tools/eta-upnp-play
+/tests/fixture
+/tests/play_test
