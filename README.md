@@ -17,6 +17,8 @@ make test
 
 `eta-upnp-play play` keeps the process running after playback starts so the renderer can keep reading the file. Stop it with SIGTERM.
 
+`eta-upnp-helper` is the process ETA Player will start. It reads one command per line and answers with one line of JSON. The commands are `list`, `play <id> <path>`, `pause`, `resume`, `stop`, `seek <seconds>`, `volume <percent>`, and `status`. The helper stays alive while a renderer reads the file. Close its input to stop it.
+
 ## What it does
 
 - SSDP search for MediaRenderer and OpenHome Source devices
